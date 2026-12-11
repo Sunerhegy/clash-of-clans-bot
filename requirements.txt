@@ -1,0 +1,6 @@
+# Tested versions (Python 3.12, Windows 10/11). CPU only, no GPU needed.
+rapidocr-onnxruntime==1.4.4
+onnxruntime==1.30.0
+opencv-python-headless==5.0.0.93
+numpy==2.5.3
+PyYAML==6.0.3

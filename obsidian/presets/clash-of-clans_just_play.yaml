@@ -1,0 +1,249 @@
+# generiert von main.py --publish – Struktur im Modul-Code ändern
+schema_version: 1
+game: clash-of-clans
+name: just_play
+label: Just Play
+description: Bauarbeiter beschäftigt halten und mit der gespeicherten Armee farmen. Mauern, Nachtdorf und Rathaus bleiben
+  aus. Gibt nie Edelsteine aus.
+highlights:
+- upgrade.an
+- upgrade.vorrang
+- upgrade.mauern
+- angriff.an
+- angriff.min_gold
+- angriff.min_elixier
+- angriff.max_pro_stunde
+values:
+  allgemein:
+    tempo: normal
+    handy_pause_min: 30
+    deutsch: true
+    spielzeit_aktiv: false
+    spielzeit:
+      from: 08:00
+      to: '23:30'
+    mauern_farmen: aus
+    mauern_farmen_bis: 0
+  sammeln:
+    an: true
+    intervall_min: 30
+  upgrade:
+    an: true
+    gebaeude: true
+    vorrang: liste
+    reserve_gold: 0
+    reserve_elixier: 0
+    reserve_dunkel: 0
+    bauarbeiter_reserve: 0
+    auslassen: ''
+    rathaus_erlauben: false
+    labor: true
+    mauern: false
+    mauern_ressource: beides
+    mauern_ab: 2000000
+    mauern_block: 1
+    mauern_max: 5
+    mauern_bis_level: 0
+    intervall_min: 15
+  angriff:
+    an: true
+    min_gold: 300000
+    min_elixier: 300000
+    min_dunkel: 0
+    bedingung: eins
+    min_summe: 800000
+    stopp_wenn_voll: true
+    bedarf: true
+    brauche_gold_unter: 5000000
+    brauche_elixier_unter: 5000000
+    brauche_dunkel_unter: 50000
+    min_dunkel_bedarf: 5000
+    max_suchen: 25
+    seite: beide
+    vorlage: ''
+    helden_faehigkeit_s: 12
+    zauber_s: 10
+    max_kampf_s: 175
+    max_pro_stunde: 0
+    max_pro_tag: 0
+    warten_min: 4
+    turnier: false
+  nachtdorf:
+    an: false
+    angriffe: true
+    plan: split
+    karre_alle: 5
+    mauern: false
+    mauern_ressource: elixier
+    mauern_ab_elixier: 0
+    mauern_rest: 0
+    sternlabor: false
+    ziel_elixier: 0
+    max_angriffe: 0
+    bis_voll: true
+    bis_kronen: false
+    nur_wenn_voll: true
+    pro_besuch: 8
+  reise:
+    an: true
+mode_loop:
+  start: start
+  nodes:
+  - id: start
+    label: Start
+    kind: start
+  - id: einrichtung
+    label: Einrichtung
+    kind: action
+    description: 'Erster Start: MuMu-Instanz anlegen, Android auf Deutsch, Spiel aus dem Play Store installieren. Google-Anmeldung
+      und Abfragen im Spiel macht der Nutzer'
+  - id: geraet
+    label: Emulator und Spiel offen?
+    kind: check
+    description: MuMu-Instanz und Spiel öffnen, falls sie zu sind
+  - id: dorf
+    label: Im Dorf – was ist fällig?
+    kind: check
+    description: Ressourcen und Bauarbeiter lesen, erstes fälliges Modul ausführen
+  - id: heilung
+    label: Zurück ins Dorf
+    kind: action
+    description: Dialoge schließen, nach Hause, notfalls das Spiel neu öffnen
+  - id: handy_pause
+    label: Handy-Pause
+    kind: wait
+    description: 'Anderes Gerät angemeldet: einige Minuten warten, dann wieder rein'
+  - id: warten
+    label: Warten
+    kind: wait
+    description: 'Nichts fällig: bis zum nächsten Modul warten'
+  - id: sammeln
+    label: Sammler leeren
+    kind: action
+    description: Blasen über vollen Sammlern antippen
+    mode: sammeln
+  - id: upgrade_gebaeude
+    label: Gebäude upgraden
+    kind: mode
+    description: 'Bauen-Menü: bezahlbares Upgrade nach Vorrang starten'
+    mode: upgrade
+  - id: upgrade_labor
+    label: Labor
+    kind: mode
+    description: 'Reiter Armeeverbesserungen: erste bezahlbare Forschung starten'
+    mode: upgrade
+  - id: upgrade_mauern
+    label: Mauern upgraden
+    kind: mode
+    description: Überschuss über dem Mindestvorrat in Mauern stecken
+    mode: upgrade
+  - id: armee
+    label: Armee prüfen
+    kind: action
+    description: 'Kampf finden, Armee-Fenster: Lager voll? Dann Angriff'
+    mode: angriff
+  - id: suche
+    label: Gegner suchen
+    kind: mode
+    description: 'Beute lesen, zu wenig: Weiter'
+    mode: angriff
+  - id: kampf
+    label: Angreifen
+    kind: mode
+    description: Truppen und Helden am Rand absetzen, Helden-Fähigkeit, Kampfende abwarten
+    mode: angriff
+  - id: ergebnis
+    label: Nach Hause
+    kind: action
+    mode: angriff
+  - id: nd_reise
+    label: Ins Nachtdorf
+    kind: action
+    description: Mit dem Boot hinüber
+    mode: nachtdorf
+  - id: nd_angriff
+    label: Nachtdorf-Angriff
+    kind: mode
+    description: Suchen, auf zwei Seiten absetzen, Heldenfähigkeit, Phase 2
+    mode: nachtdorf
+  - id: nd_karre
+    label: Elixierkarre
+    kind: action
+    description: Alle N Angriffe einsammeln
+    mode: nachtdorf
+  - id: nd_mauern
+    label: Nachtdorf-Mauern
+    kind: mode
+    description: 'Freie Bauarbeiter: Mauern verbessern'
+    mode: nachtdorf
+  edges:
+  - from: start
+    to: einrichtung
+  - from: einrichtung
+    to: geraet
+  - from: geraet
+    to: dorf
+    kind: if
+    label: offen
+  - from: geraet
+    to: heilung
+    kind: else
+    label: Problem
+  - from: heilung
+    to: geraet
+  - from: dorf
+    to: handy_pause
+    kind: if
+    label: anderes Gerät
+  - from: handy_pause
+    to: geraet
+  - from: dorf
+    to: sammeln
+    kind: if
+    label: 1. Sammeln fällig
+  - from: sammeln
+    to: dorf
+  - from: dorf
+    to: upgrade_gebaeude
+    kind: if
+    label: 2. Upgraden fällig
+  - from: upgrade_gebaeude
+    to: upgrade_labor
+  - from: upgrade_labor
+    to: upgrade_mauern
+  - from: upgrade_mauern
+    to: dorf
+  - from: dorf
+    to: armee
+    kind: if
+    label: 3. Angreifen fällig
+  - from: armee
+    to: suche
+  - from: suche
+    to: kampf
+  - from: kampf
+    to: ergebnis
+  - from: ergebnis
+    to: dorf
+  - from: dorf
+    to: nd_reise
+    kind: if
+    label: 4. Nachtdorf fällig
+  - from: nd_reise
+    to: nd_angriff
+  - from: nd_angriff
+    to: nd_karre
+  - from: nd_karre
+    to: nd_mauern
+  - from: nd_mauern
+    to: dorf
+  - from: dorf
+    to: heilung
+    kind: if
+    label: nicht im Dorf
+  - from: dorf
+    to: warten
+    kind: else
+    label: nichts fällig
+  - from: warten
+    to: geraet

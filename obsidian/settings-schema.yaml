@@ -1,0 +1,519 @@
+# generiert von main.py --publish – Struktur im Modul-Code ändern
+schema_version: 1
+game: clash-of-clans
+sections:
+- id: allgemein
+  label: Allgemein
+  description: 'Grundverhalten. Reihenfolge: Sammeln, Upgrades (damit die Bauarbeiter nie untätig sind), dann Angriffe.'
+  fields:
+  - key: allgemein.tempo
+    type: dropdown
+    label: Spieltempo
+    default: normal
+    options:
+    - value: turbo
+      label: Turbo (kürzeste Pausen)
+    - value: schnell
+      label: Schnell
+    - value: normal
+      label: Normal
+    - value: vorsichtig
+      label: Vorsichtig (längere Pausen)
+  - key: allgemein.handy_pause_min
+    type: number
+    label: Handy-Pause
+    default: 30
+    min: 5
+    max: 240
+    unit: min
+    help: Meldest du dich auf einem anderen Gerät an, wartet der Bot so lange und geht dann wieder rein.
+  - key: allgemein.deutsch
+    type: toggle
+    label: Spiel auf Deutsch halten
+    default: true
+    help: Der Bot liest deutsche Texte. Läuft das Spiel auf Englisch, stellt er es um oder fragt dich.
+  - key: allgemein.spielzeit_aktiv
+    type: toggle
+    label: Nur in einem Zeitfenster spielen
+    default: false
+  - key: allgemein.spielzeit
+    type: time-range
+    label: Spielzeit
+    default:
+      from: 08:00
+      to: '23:30'
+    visible_if:
+      field: allgemein.spielzeit_aktiv
+      truthy: true
+  - key: allgemein.mauern_farmen
+    type: dropdown
+    label: Mauern farmen
+    default: aus
+    options:
+    - value: aus
+      label: Aus (Einstellungen unten gelten)
+    - value: hauptdorf
+      label: 'Hauptdorf: angreifen und Mauern'
+    - value: nachtdorf
+      label: 'Nachtdorf: angreifen und Mauern'
+    help: 'Hauptdorf: durchgehend angreifen und die Beute mit Gold und Elixier in Mauern stecken, keine Gebäude, kein Labor,
+      kein Nachtdorf. Nachtdorf: nur dort angreifen und Mauern verbessern, das Hauptdorf ruht. Deine Einzel-Einstellungen
+      bleiben gespeichert und gelten wieder bei „Aus“.'
+  - key: allgemein.mauern_farmen_bis
+    type: number
+    label: Hauptdorf-Mauern bis Level
+    default: 0
+    min: 0
+    max: 20
+    help: 0 = immer die niedrigste Mauer weiter verbessern.
+    visible_if:
+      field: allgemein.mauern_farmen
+      equals: hauptdorf
+- id: sammeln
+  label: Sammeln
+  description: Leert volle Goldminen, Elixiersammler und Dunkle-Elixier-Bohrer im Hauptdorf.
+  fields:
+  - key: sammeln.an
+    type: toggle
+    label: Ressourcen einsammeln
+    default: true
+  - key: sammeln.intervall_min
+    type: number
+    label: Wieder prüfen nach
+    default: 30
+    min: 5
+    max: 720
+    unit: min
+- id: upgrade
+  label: Upgraden
+  description: Beschäftigt freie Bauarbeiter mit bezahlbaren Upgrades aus dem Bauen-Menü, startet Forschung im Labor und steckt
+    Überschuss auf Wunsch in Mauern. Edelsteine, magische Gegenstände und der Shop sind fest im Code gesperrt.
+  fields:
+  - key: upgrade.an
+    type: toggle
+    label: Upgraden
+    default: true
+  - key: upgrade.gebaeude
+    type: toggle
+    label: Gebäude und Helden upgraden
+    default: true
+    help: Freie Bauarbeiter starten das nächste bezahlbare Upgrade.
+  - key: upgrade.vorrang
+    type: dropdown
+    label: Vorrang
+    default: liste
+    options:
+    - value: liste
+      label: Reihenfolge im Bauen-Menü
+    - value: lager
+      label: Lager zuerst
+    - value: verteidigung
+      label: Verteidigung zuerst
+    - value: ressourcen
+      label: Minen und Sammler zuerst
+    - value: armee
+      label: Kaserne, Armeelager und Labor zuerst
+    - value: helden
+      label: Helden zuerst
+    help: Ist in dieser Gruppe nichts bezahlbar, nimmt der Bot das nächste andere Upgrade.
+  - key: upgrade.reserve_gold
+    type: number
+    label: Reserve Gold
+    default: 0
+    min: 0
+    max: 50000000
+    help: So viel Gold lässt der Bot bei Gebäude-Upgrades und Forschung liegen.
+  - key: upgrade.reserve_elixier
+    type: number
+    label: Reserve Elixier
+    default: 0
+    min: 0
+    max: 50000000
+  - key: upgrade.reserve_dunkel
+    type: number
+    label: Reserve Dunkles Elixier
+    default: 0
+    min: 0
+    max: 500000
+  - key: upgrade.bauarbeiter_reserve
+    type: number
+    label: Bauarbeiter frei lassen
+    default: 0
+    min: 0
+    max: 5
+  - key: upgrade.auslassen
+    type: text
+    label: Nie upgraden
+    default: ''
+    help: Namen mit Komma getrennt, ein Teil des Namens genügt, z. B. „Adlerartillerie, Sprungfalle“.
+  - key: upgrade.rathaus_erlauben
+    type: toggle
+    label: Rathaus erlauben
+    default: false
+    help: 'Warnung: Ein höheres Rathaus macht Gegner und Kosten teurer und lässt sich nicht zurücknehmen. An: das Rathaus
+      nur, wenn sonst nichts mehr bezahlbar ist. Aus: nie.'
+  - key: upgrade.labor
+    type: toggle
+    label: 'Labor: Forschung starten'
+    default: true
+    help: 'Reiter „Armeeverbesserungen“ im Bauen-Menü: erste bezahlbare Forschung.'
+  - key: upgrade.mauern
+    type: toggle
+    label: Mauern upgraden
+    default: false
+  - key: upgrade.mauern_ressource
+    type: dropdown
+    label: Mauern bezahlen mit
+    default: beides
+    options:
+    - value: beides
+      label: was gerade mehr da ist
+    - value: gold
+      label: nur Gold
+    - value: elixier
+      label: nur Elixier
+    visible_if:
+      field: upgrade.mauern
+      truthy: true
+  - key: upgrade.mauern_ab
+    type: number
+    label: Mindestvorrat für Mauern
+    default: 2000000
+    min: 0
+    max: 50000000
+    unit: Gold/Elixier
+    visible_if:
+      field: upgrade.mauern
+      truthy: true
+    help: Mauern nur, wenn danach noch so viel Gold bzw. Elixier übrig ist.
+  - key: upgrade.mauern_block
+    type: number
+    label: Mauern erst ab
+    default: 1
+    min: 1
+    max: 10
+    unit: Stück
+    visible_if:
+      field: upgrade.mauern
+      truthy: true
+    help: Erst wenn es für so viele Mauern reicht, spart Wege ins Menü.
+  - key: upgrade.mauern_max
+    type: number
+    label: Höchstens Mauern pro Runde
+    default: 5
+    min: 1
+    max: 50
+    visible_if:
+      field: upgrade.mauern
+      truthy: true
+  - key: upgrade.mauern_bis_level
+    type: number
+    label: Mauern bis Level
+    default: 0
+    min: 0
+    max: 30
+    visible_if:
+      field: upgrade.mauern
+      truthy: true
+    help: Nur Mauern unter diesem Level (0 = jede gefundene Mauer).
+  - key: upgrade.intervall_min
+    type: number
+    label: Wieder prüfen nach
+    default: 15
+    min: 1
+    max: 240
+    unit: min
+    help: Wenn nichts bezahlbar oder kein Bauarbeiter frei ist.
+- id: angriff
+  label: Angreifen
+  description: 'Farmt im Mehrspieler-Modus: wählt Gegner nach Beute, setzt Truppen und Helden am Rand ab und wartet das Kampfende
+    ab. Nutzt nie Armee-Schub oder Helden-Trank.'
+  fields:
+  - key: angriff.an
+    type: toggle
+    label: Angreifen
+    default: true
+  - key: angriff.min_gold
+    type: number
+    label: Mindestens Gold
+    default: 300000
+    min: 0
+    max: 5000000
+  - key: angriff.min_elixier
+    type: number
+    label: Mindestens Elixier
+    default: 300000
+    min: 0
+    max: 5000000
+  - key: angriff.min_dunkel
+    type: number
+    label: Mindestens Dunkles Elixier
+    default: 0
+    min: 0
+    max: 100000
+  - key: angriff.bedingung
+    type: dropdown
+    label: Beute-Ziel
+    default: eins
+    options:
+    - value: eins
+      label: Gold oder Elixier reicht
+    - value: alle
+      label: Gold und Elixier
+    - value: summe
+      label: Gold und Elixier zusammen
+  - key: angriff.min_summe
+    type: number
+    label: Mindestens Gold und Elixier zusammen
+    default: 800000
+    min: 0
+    max: 10000000
+    help: Nur beim Beute-Ziel „Gold und Elixier zusammen“.
+    visible_if:
+      field: angriff.bedingung
+      equals: summe
+  - key: angriff.stopp_wenn_voll
+    type: toggle
+    label: Pause, wenn alle Lager voll sind
+    default: true
+    help: Sind Gold, Elixier und Dunkles Elixier voll, greift der Bot nicht an.
+  - key: angriff.bedarf
+    type: toggle
+    label: Beute nach Bedarf wählen
+    default: true
+    help: Fehlt eine Ressource, nimmt der Bot nur Gegner, die davon genug haben.
+  - key: angriff.brauche_gold_unter
+    type: number
+    label: Gold gilt als knapp unter
+    default: 5000000
+    min: 0
+    max: 50000000
+    visible_if:
+      field: angriff.bedarf
+      truthy: true
+  - key: angriff.brauche_elixier_unter
+    type: number
+    label: Elixier gilt als knapp unter
+    default: 5000000
+    min: 0
+    max: 50000000
+    visible_if:
+      field: angriff.bedarf
+      truthy: true
+  - key: angriff.brauche_dunkel_unter
+    type: number
+    label: Dunkles Elixier gilt als knapp unter
+    default: 50000
+    min: 0
+    max: 500000
+    visible_if:
+      field: angriff.bedarf
+      truthy: true
+  - key: angriff.min_dunkel_bedarf
+    type: number
+    label: Mindestens Dunkles Elixier, wenn knapp
+    default: 5000
+    min: 0
+    max: 100000
+    visible_if:
+      field: angriff.bedarf
+      truthy: true
+  - key: angriff.max_suchen
+    type: number
+    label: Höchstens Gegner überspringen
+    default: 25
+    min: 1
+    max: 300
+    help: Danach greift der Bot den aktuellen Gegner an. Jedes Überspringen kostet Gold.
+  - key: angriff.seite
+    type: dropdown
+    label: Truppen absetzen
+    default: beide
+    options:
+    - value: beide
+      label: an beiden oberen Kanten
+    - value: oben_links
+      label: nur an der oberen linken Kante
+    - value: oben_rechts
+      label: nur an der oberen rechten Kante
+    help: Der Bot setzt die Armee ein, die im Spiel eingestellt ist.
+  - key: angriff.vorlage
+    type: text
+    label: Armee-Vorlage
+    default: ''
+    help: Name einer im Spiel gespeicherten Vorlage, z. B. „Armee 1“. Leer = die aktuelle Armee nutzen. Der Bot wählt die
+      Vorlage nach jedem Start einmal im Armee-Fenster aus.
+  - key: angriff.helden_faehigkeit_s
+    type: number
+    label: Helden-Fähigkeit nach
+    default: 12
+    min: 0
+    max: 120
+    unit: s
+    help: 0 = Fähigkeit nicht auslösen
+  - key: angriff.zauber_s
+    type: number
+    label: Zauber wirken nach
+    default: 10
+    min: -1
+    max: 120
+    unit: s
+    help: -1 = keine Zauber
+  - key: angriff.max_kampf_s
+    type: number
+    label: Kampf spätestens beenden nach
+    default: 175
+    min: 30
+    max: 180
+    unit: s
+  - key: angriff.max_pro_stunde
+    type: number
+    label: Höchstens Angriffe pro Stunde
+    default: 0
+    min: 0
+    max: 60
+    help: 0 = keine Grenze
+  - key: angriff.max_pro_tag
+    type: number
+    label: Höchstens Angriffe pro Tag
+    default: 0
+    min: 0
+    max: 500
+    help: 0 = keine Grenze
+  - key: angriff.warten_min
+    type: number
+    label: 'Armee nicht voll: wieder prüfen nach'
+    default: 4
+    min: 0
+    max: 60
+    unit: min
+  - key: angriff.turnier
+    type: toggle
+    label: Ranglistenkampf mitmachen
+    default: false
+    help: Meldet sich zum Turnier an und spielt die freien Turnier-Angriffe vor dem Farmen.
+- id: nachtdorf
+  label: Nachtdorf
+  description: Greift im Nachtdorf für Pokale an, leert regelmäßig die Elixierkarre und kann das Nachtdorf-Elixier in Mauern
+    stecken. Gebäude im Nachtdorf werden nie verbessert.
+  fields:
+  - key: nachtdorf.an
+    type: toggle
+    label: Nachtdorf spielen
+    default: false
+  - key: nachtdorf.angriffe
+    type: toggle
+    label: Angreifen
+    default: true
+    help: Jeder Angriff bringt Pokale und füllt die Elixierkarre.
+  - key: nachtdorf.plan
+    type: dropdown
+    label: Truppen absetzen
+    default: split
+    options:
+    - value: split
+      label: Auf zwei Seiten verteilt
+    - value: stapel
+      label: Alles an einer Seite
+  - key: nachtdorf.karre_alle
+    type: number
+    label: Elixierkarre leeren alle
+    default: 5
+    min: 1
+    max: 30
+    unit: Angriffe
+  - key: nachtdorf.mauern
+    type: toggle
+    label: Mauern verbessern
+    default: false
+  - key: nachtdorf.mauern_ressource
+    type: dropdown
+    label: Mauern bezahlen mit
+    default: elixier
+    options:
+    - value: elixier
+      label: Nur Elixier
+    - value: gold
+      label: Nur Gold
+    - value: beides
+      label: Was gerade mehr da ist
+  - key: nachtdorf.mauern_ab_elixier
+    type: number
+    label: Mauern erst ab Nachtdorf-Elixier
+    default: 0
+    min: 0
+    max: 10000000
+    help: Erst sammeln, dann alles auf einmal in Mauern stecken. 0 = nach jedem Angriff.
+  - key: nachtdorf.mauern_rest
+    type: number
+    label: Mindestens übrig lassen
+    default: 0
+    min: 0
+    max: 10000000
+    unit: Elixier/Gold
+  - key: nachtdorf.sternlabor
+    type: toggle
+    label: Sternenlabor nutzen
+    default: false
+    help: Ist im Sternenlabor nichts in Arbeit, startet der Bot eine Bombenwerfer-Verbesserung mit Nachtdorf-Elixier.
+  - key: nachtdorf.ziel_elixier
+    type: number
+    label: Aufhören bei Nachtdorf-Elixier
+    default: 0
+    min: 0
+    max: 50000000
+    help: 0 = endlos. Ist das Ziel erreicht, greift der Bot im Nachtdorf nicht mehr an.
+  - key: nachtdorf.max_angriffe
+    type: number
+    label: Höchstens Angriffe am Stück
+    default: 0
+    min: 0
+    max: 500
+    help: 0 = unbegrenzt
+  - key: nachtdorf.bis_voll
+    type: toggle
+    label: Aufhören, wenn das Elixierlager voll ist
+    default: true
+  - key: nachtdorf.bis_kronen
+    type: toggle
+    label: Aufhören, wenn der Sternbonus voll ist
+    default: false
+    help: Weitere Angriffe bringen danach nur noch Pokale.
+  - key: nachtdorf.nur_wenn_voll
+    type: toggle
+    label: Nur wenn die Hauptdorf-Lager voll sind
+    default: true
+    help: Erst das Hauptdorf versorgen, dann ins Nachtdorf.
+  - key: nachtdorf.pro_besuch
+    type: number
+    label: Angriffe pro Besuch
+    default: 8
+    min: 1
+    max: 50
+    help: Danach zurück ins Hauptdorf, um Bauarbeiter und Lager zu prüfen.
+- id: reise
+  label: Reise
+  description: 'Fährt mit dem Boot zwischen Heimatdorf und Nachtdorf. Aus: der Bot bleibt im Heimatdorf.'
+  collapsed: true
+  fields:
+  - key: reise.an
+    type: toggle
+    label: Mit dem Boot fahren
+    default: true
+    help: Nötig für das Nachtdorf. Steht der Bot nach einem Neustart im Nachtdorf, fährt er damit zurück.
+- id: sicherheit
+  label: Sicherheit (fest im Code)
+  description: Diese Regeln sind keine Einstellungen – der Code erzwingt sie immer.
+  collapsed: true
+  fields:
+  - key: sicherheit._gesperrt
+    type: toggle
+    label: Feste Regeln aktiv
+    default: true
+    disabled_if:
+      field: sicherheit._gesperrt
+      truthy: false
+    help: Nie Edelsteine ausgeben, auch nicht für fehlende Ressourcen oder Sofort fertig · Nie Shop, Angebote, Gold Pass oder
+      Echtgeld · Nie Magische Gegenstände benutzen · Fenster mit Edelstein- oder Kauftexten werden nur geschlossen, nie bestätigt
+      · Das Rathaus wird nur verbessert, wenn „Rathaus erlauben“ eingeschaltet ist · Stopp beendet nur den Bot, Spiel und
+      Emulator bleiben offen · Google-Anmeldung, Passwörter, Zahlungsdaten und Abfragen im Spiel gibt nur der Nutzer ein

@@ -1,0 +1,18 @@
+{
+  "_comment": "Copy to config.local.json (the installer does this). One entry per village; each village needs its own MuMu instance or Android user.",
+  "app_package": "",
+  "emulator": {
+    "mumu_path": ""
+  },
+  "accounts": [
+    {
+      "id": "village-1",
+      "name": "Dorf 1",
+      "emulator": {
+        "instance": 0,
+        "android_user": 0,
+        "adb": "127.0.0.1:16384"
+      }
+    }
+  ]
+}

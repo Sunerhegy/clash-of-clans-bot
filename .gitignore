@@ -1,0 +1,43 @@
+# --- Sunerhegy-Basis: in die .gitignore jedes öffentlichen Repos übernehmen und projektspezifisch ergänzen ---
+# Umgebungen / Caches
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.pyc
+dist/
+build/
+# Laufzeit- und Nutzerdaten (entstehen beim Benutzen, gehören nie ins Repo)
+logs/
+*.log
+debug/
+screenshots/
+*.sqlite
+*.db
+# Private Einstellungen / Zugangsdaten
+.env
+.env.*
+*.local.*
+config.local.json
+push_topic*.txt
+# Backups / Arbeitsstände
+*.bak*
+*_vor*.py
+*.orig
+# KI-Arbeitsnotizen
+CLAUDE.md
+AGENTS.md
+.claude/
+# System
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- clash-of-clans-bot ---
+config.local.backup.json
+# runtime data: counters and screenshots appear while the bot runs
+runtime/*
+!runtime/.gitkeep
+daten/
+obsidian/accounts/*
+!obsidian/accounts/village-1.md

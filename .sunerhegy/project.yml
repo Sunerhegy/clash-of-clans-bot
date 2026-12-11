@@ -1,0 +1,15 @@
+# Project card for the Sunerhegy GitHub profile (read daily by the profile workflow).
+
+name: Clash of Clans Bot
+slug: clash-of-clans-bot
+category: game-automation
+tagline: Keeps the builders busy and farms loot in Clash of Clans – never spends gems.
+highlights:
+  - Reads the screen by OCR on the CPU, no GPU needed
+  - Upgrade priority and a reserve per resource
+  - Town hall locked unless you allow it
+tech: [python, opencv, onnxruntime]
+status: active
+platform: android
+diagram_sub: "Python · MuMu · ADB"
+order: 5

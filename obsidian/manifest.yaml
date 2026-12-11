@@ -1,0 +1,125 @@
+# generiert von main.py --publish – Struktur im Modul-Code ändern
+schema_version: 1
+id: clash-of-clans
+name: Clash of Clans
+icon: icon.svg
+color: '#f59e0b'
+description: Sammelt Ressourcen, hält die Bauarbeiter beschäftigt und greift zum Farmen an. Gibt nie Edelsteine aus.
+game_package: com.supercell.clashofclans
+bot:
+  version: 1.0.0
+  protocol_version: 1
+  heartbeat_interval_s: 10
+  compatible_schemas:
+    settings:
+    - 1
+    state:
+    - 1
+    preset:
+    - 1
+    data:
+    - 1
+  launch:
+    command: '{bots_path}/{game}/.venv/Scripts/python.exe'
+    cwd: '{bots_path}/{game}'
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONDONTWRITEBYTECODE: '1'
+    args:
+    - -B
+    - -u
+    - '{bots_path}/{game}/main.py'
+    - --game
+    - '{game}'
+    - --account
+    - '{account}'
+    - --profile
+    - '{profile}'
+  discover:
+    command: '{bots_path}/{game}/.venv/Scripts/python.exe'
+    cwd: '{bots_path}/{game}'
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONDONTWRITEBYTECODE: '1'
+    args:
+    - -B
+    - -u
+    - '{bots_path}/{game}/main.py'
+    - --game
+    - '{game}'
+    - --discover
+features:
+  just_play: true
+  custom: true
+  live_control: true
+  history: true
+  debug: true
+  flow: true
+settings_schema: settings-schema.yaml
+data_sources:
+  modes: data/modes.md
+presets:
+- just_play
+force_tasks:
+- id: upgrade_jetzt
+  label: Jetzt verbessern
+  description: Bauarbeiter-Liste sofort prüfen
+- id: angriff_jetzt
+  label: Jetzt angreifen
+  description: 'Nächster Schritt: ein Angriff'
+- id: handy_fertig
+  label: Handy fertig
+  description: Beendet eine Handy-Pause sofort
+status_metrics:
+- key: gold
+  label: Gold
+- key: elixier
+  label: Elixier
+- key: dunkles_elixier
+  label: Dunkles Elixier
+- key: gesammelt_heute
+  label: Eingesammelt heute
+- key: upgrades_heute
+  label: Upgrades heute
+- key: mauern_heute
+  label: Mauern heute
+- key: labor_heute
+  label: Forschungen heute
+- key: bauarbeiter
+  label: Bauarbeiter frei
+- key: angriffe_heute
+  label: Angriffe heute
+- key: suchen_heute
+  label: Gegner übersprungen heute
+- key: letzte_beute
+  label: Letzte Beute
+- key: nd_angriffe_heute
+  label: Nachtdorf-Angriffe heute
+- key: nd_schaden
+  label: Letzter Schaden
+- key: nd_schnitt
+  label: Schnitt Schaden
+- key: nd_pokale
+  label: Nachtdorf-Pokale
+- key: nd_elixier
+  label: Nachtdorf-Elixier
+- key: nd_mauern_heute
+  label: Nachtdorf-Mauern heute
+watchdog:
+  heartbeat_timeout_s: 35
+  stuck_after_s: 420
+  no_progress_after_s: 3600
+  progress_keys:
+  - sammeln
+  - upgrades
+  - mauern
+  - labor
+  - angriffe
+  - suchen
+  - nd_angriffe
+  - nd_mauern
+  - nd_karre
+  max_restarts_per_hour: 3
+emulator:
+  adapter: mumu
+  package: com.supercell.clashofclans
