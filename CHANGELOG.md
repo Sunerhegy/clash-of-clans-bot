@@ -3,6 +3,22 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: [SemVer](https://semver.org/).
 
+## [1.1.0] - 2026-12-17
+
+### Added
+- Builder base: planned attacks. The bot finds the Builder Hall, reads the red no-deploy line and attacks from the nearest
+  side. This is the new default under "Truppen absetzen". Two fan layouts (one side or two) suit troops such as baby dragons.
+  The old layouts are still there, and the bot falls back to fixed positions when it finds no plan.
+- New figure "Nachtdorf-Gold" in the dashboard. The log shows gold and trophies of every builder base attack.
+
+### Changed
+- Builder base attacks stop when the gold and the elixir storage are both full, not at full elixir alone.
+- The elixir cart is not emptied into a full storage.
+
+### Fixed
+- Cards that are still waiting are recognised by their height and the dark strip instead of by colour.
+- A hero that did not land is deployed again.
+
 ## [1.0.0] - 2026-12-10
 
 ### Added

@@ -71,7 +71,7 @@ values:
   nachtdorf:
     an: false
     angriffe: true
-    plan: split
+    plan: gezielt
     karre_alle: 5
     mauern: false
     mauern_ressource: elixier

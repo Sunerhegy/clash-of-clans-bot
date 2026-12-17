@@ -17,7 +17,7 @@ A bot for Clash of Clans on MuMu Player. It keeps your builders busy, starts lab
 - **Lab.** Starts the first affordable research when the lab is free.
 - **Farming.** Optionally picks a saved army template first. Searches for opponents until the loot reaches your goal, deploys along the top edges of the map, fires hero abilities and spells, and ends the battle once no more loot comes in.
 - **Walls.** Spends surplus gold or elixir on walls above a minimum stock you set. Off by default.
-- **Builder base.** Attacks for trophies, empties the elixir cart and can put builder base elixir into walls. Off by default.
+- **Builder base.** Finds the Builder Hall and the red no-deploy line, attacks from the nearest side, empties the elixir cart and can put builder base elixir into walls. Stops when gold and elixir storages are full. Off by default.
 - **Dashboard control.** Start and stop, live image, log, flow graph and every setting per village. Changes apply without a restart.
 - **Never spends.** No gems, no shop, no magic items, no Gold Pass. The town hall is never upgraded unless you turn on "Rathaus erlauben", and even then only when nothing else is left.
 

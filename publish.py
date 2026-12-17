@@ -18,7 +18,7 @@ from core.geraet import STANDARD_PAKET
 from modules import Modul, alle, reise
 
 SPIEL = "clash-of-clans"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 HIER = Path(__file__).resolve().parent
 VORLAGE = HIER / "obsidian"
 KOPF = "# generiert von main.py --publish – Struktur im Modul-Code ändern\n"

@@ -29,7 +29,7 @@ from core.bild import bild
 from core.dorf import lager_max, rotes_x, texte
 from core.geraet import tippe, wische, zurueck
 from core.laufzeit import rt
-from modules import Modul
+from modules import Modul, nd_plan
 
 SLOTS = [140, 215, 290, 365, 440, 515, 590, 665, 740, 815]
 HELD = (50, 670)
@@ -115,19 +115,30 @@ def _randpunkt(rot, w: float, ab: int = 20):
 
 
 def offene_karten(b, roh: bool = False) -> list:
-    """Card bar during battle. Deployed troop = green card background + health bar, dead = grey, not deployed =
-    blue background (as before the battle), empty slot = pale. Returns the x of the blue cards."""
-    hsv = cv2.cvtColor(b[652:700], cv2.COLOR_BGR2HSV)
+    """Card bar during battle. The card colour depends on the troop (baby dragon green, P.E.K.K.A blue), the height
+    does not: a deployed card moves up and covers the strip at y 631-633, a waiting one leaves it dark. Grey rim =
+    dead, pale rim = empty slot. The selected waiting card is up as well, but clear blue without a health bar.
+    Returns the x of the waiting cards."""
+    hsv = cv2.cvtColor(b, cv2.COLOR_BGR2HSV)
     aus, werte = [], []
     for x in SLOTS:
-        z = hsv[:, x - 30:x + 30]
-        h, s_, v = z[..., 0], z[..., 1], z[..., 2]
-        gruen = float(((h > 35) & (h < 62) & (s_ > 140) & (v > 120)).mean())
-        blau = float(((h > 95) & (h < 118) & (s_ > 140) & (v > 150)).mean())
-        werte.append((round(gruen, 2), round(blau, 2)))
-        if gruen < 0.04 and blau > 0.25:
+        h, s_, v = (float(q) for q in np.median(hsv[655:690, x - 30:x - 24].reshape(-1, 3), axis=0))
+        oben = float(np.median(hsv[631:634, x - 25:x + 25, 2]))
+        z = hsv[640:655, x - 28:x + 28]
+        balken = float(((z[..., 0] > 30) & (z[..., 0] < 65) & (z[..., 1] > 140) & (z[..., 2] > 120)).mean())
+        werte.append((round(h), round(s_), round(v), round(oben), round(balken, 2)))
+        lebt = s_ > 120 and v > 120
+        if lebt and (oben < 120 or (h > 102 and balken < 0.05)):
             aus.append(x)
     return (aus, werte) if roh else aus
+
+
+def held_offen(b) -> bool:
+    """Hero card waiting to be deployed: coloured (not dead) and not lifted. A deployed hero card moves up and
+    covers the dark strip at y 631-633."""
+    hsv = cv2.cvtColor(b, cv2.COLOR_BGR2HSV)
+    bunt = float((hsv[660:705, 25:75, 1] > 90).mean())
+    return bunt > 0.35 and float(np.median(hsv[631:634, 25:75, 2])) < 80      # dark strip above = card is down
 
 
 class Nachtdorf(Modul):
@@ -141,8 +152,13 @@ class Nachtdorf(Modul):
         {"key": "an", "type": "toggle", "label": "Nachtdorf spielen", "default": False},
         {"key": "angriffe", "type": "toggle", "label": "Angreifen", "default": True,
          "help": "Jeder Angriff bringt Pokale und füllt die Elixierkarre."},
-        {"key": "plan", "type": "dropdown", "label": "Truppen absetzen", "default": "split",
-         "options": [{"value": "split", "label": "Auf zwei Seiten verteilt"},
+        {"key": "plan", "type": "dropdown", "label": "Truppen absetzen", "default": "gezielt",
+         "help": "Geplant: sucht die Meisterhütte und greift die nächstgelegene Seite an. Außen zuerst, dann Held und "
+                 "Mitte, die Karten 3 und 4 (z. B. Mauerbrecher) dahinter.",
+         "options": [{"value": "gezielt", "label": "Geplant: Seite an der Meisterhütte"},
+                     {"value": "faecher", "label": "Geplant: breiter Fächer (z. B. Babydrachen)"},
+                     {"value": "zwei", "label": "Geplant: Fächer über zwei Seiten (z. B. Babydrachen)"},
+                     {"value": "split", "label": "Auf zwei Seiten verteilt"},
                      {"value": "stapel", "label": "Alles an einer Seite"}]},
         {"key": "karre_alle", "type": "number", "label": "Elixierkarre leeren alle", "default": 5, "min": 1,
          "max": 30, "unit": "Angriffe"},
@@ -162,7 +178,7 @@ class Nachtdorf(Modul):
          "max": 50000000, "help": "0 = endlos. Ist das Ziel erreicht, greift der Bot im Nachtdorf nicht mehr an."},
         {"key": "max_angriffe", "type": "number", "label": "Höchstens Angriffe am Stück", "default": 0, "min": 0,
          "max": 500, "help": "0 = unbegrenzt"},
-        {"key": "bis_voll", "type": "toggle", "label": "Aufhören, wenn das Elixierlager voll ist", "default": True},
+        {"key": "bis_voll", "type": "toggle", "label": "Aufhören, wenn Gold- und Elixierlager voll sind", "default": True},
         {"key": "bis_kronen", "type": "toggle", "label": "Aufhören, wenn der Sternbonus voll ist",
          "default": False, "help": "Weitere Angriffe bringen danach nur noch Pokale."},
         {"key": "nur_wenn_voll", "type": "toggle", "label": "Nur wenn die Hauptdorf-Lager voll sind", "default": True,
@@ -176,6 +192,7 @@ class Nachtdorf(Modul):
         {"key": "nd_schnitt", "label": "Schnitt Schaden"},
         {"key": "nd_pokale", "label": "Nachtdorf-Pokale"},
         {"key": "nd_elixier", "label": "Nachtdorf-Elixier"},
+        {"key": "nd_gold", "label": "Nachtdorf-Gold"},
         {"key": "nd_mauern_heute", "label": "Nachtdorf-Mauern heute"},
     ]
     knoten = [
@@ -196,6 +213,7 @@ class Nachtdorf(Modul):
         self.mauern_spaeter = 0.0
         self.gold_spaeter = 0.0
         self.nd_max = 0                         # elixir storage capacity (read from the bar tooltip)
+        self.nd_gold_max = 0
         self.labor_spaeter = 0.0
         self.kronen_vorher = 0
         self.ziel_gemeldet = False
@@ -216,6 +234,20 @@ class Nachtdorf(Modul):
             return el >= self.nd_max - 2000
         from tools.lager import fuellstand_nd                  # fallback: the bar
         return fuellstand_nd(bild())["elixier_voll"]
+
+    def _gold_voll(self, res: dict) -> bool:
+        """Builder gold comes straight from the attacks, so "full" needs it as well as the elixir."""
+        if not self.nd_gold_max:
+            m = lager_max(30)
+            if m and self.nd_max and m > 2 * self.nd_max:
+                m = self.nd_max                                # gaps between the digits read as 1
+            if m:
+                self.nd_gold_max = m
+                rt.log(f"Nachtdorf: Goldlager fasst {m:,}".replace(",", "."), action="nachtdorf")
+        if self.nd_gold_max:
+            return (res.get("gold") or 0) >= self.nd_gold_max - 2000
+        from tools.lager import fuellstand_nd
+        return fuellstand_nd(bild())["gold_voll"]
 
     # ------------------------------------------------------------------ star laboratory
     def sternlabor(self) -> None:
@@ -363,18 +395,19 @@ class Nachtdorf(Modul):
                 rt.nd_voll = time.monotonic()
                 self.spaeter(600)
                 return False
-        if self.wert("bis_voll") and self._elixier_voll(res):
-            rt.log(f"Nachtdorf: Elixierlager voll ({res.get('elixier'):,} / {self.nd_max:,})"
+        if self.wert("bis_voll") and self._elixier_voll(res) and self._gold_voll(res):
+            rt.log(f"Nachtdorf: Lager voll – Gold {res.get('gold') or 0:,} / {self.nd_gold_max:,} und Elixier {res.get('elixier') or 0:,} / {self.nd_max:,}"
                    .replace(",", "."), action="nachtdorf")
             rt.melde("nd_angriff", "Lager voll", status="waiting")
             rt.nd_voll = time.monotonic()
             self.spaeter(600)
             return False
-        rt.kennzahl(nd_elixier=res.get("elixier"))
+        rt.kennzahl(nd_elixier=res.get("elixier"), nd_gold=res.get("gold"))
         ziel = int(self.wert("ziel_elixier") or 0)
         getan = False
 
-        if self.seit_karre >= int(self.wert("karre_alle")) or (ziel and (res.get("elixier") or 0) >= ziel):
+        karre_faellig = self.seit_karre >= int(self.wert("karre_alle")) or (ziel and (res.get("elixier") or 0) >= ziel)
+        if karre_faellig and not (self.nd_max and self._elixier_voll(res)):   # full storage: nothing fits in
             getan = self.karre() or getan
             _, t = texte()
             res = nd_ressourcen(t)
@@ -505,7 +538,79 @@ class Nachtdorf(Modul):
         rt.beweisbild(bild(), "nd_haengt")
         return False
 
+    # planned attack: cards 1/6 open the wings, 2/5 and the hero go down the middle, 3/4 (wall breakers) follow
+    KEIL = ((0, 0.0), (5, 1.0), ("held", 0.5), (1, 0.32), (4, 0.68), ("pause", 2.2), (2, 0.42), (3, 0.58))
+
+    def _gezielt(self, b, phase: int) -> bool:
+        """Attack on the side closest to the Builder Hall, all cards spread along that side. False = no plan."""
+        huette = nd_plan.meisterhuette(b)
+        pl = nd_plan.plan(b, huette) if phase == 1 else None     # stage 2 shows the zone only after a forbidden tap
+        vorher = b
+        for _ in range(4):
+            if pl:
+                break
+            karte = next(iter(offene_karten(b)), None)           # show the red zone: living card + forbidden centre
+            tippe(*((karte, 670) if karte else HELD), streu=2, warte=0)
+            time.sleep(0.35)
+            tippe(*(huette or MITTE), streu=3, warte=0)
+            for _ in range(3):                                   # the zone fades in and out within about 2 s
+                time.sleep(0.3)
+                pl = nd_plan.plan(bild(), huette, vorher=vorher if phase >= 2 else None)
+                if pl:
+                    break
+        if not pl:
+            rt.log(f"Nachtdorf Phase {phase}: kein Plan möglich – setzt wie bisher ab", level="warn",
+                   action="nachtdorf")
+            rt.beweisbild(b, f"nd_kein_plan_p{phase}")
+            return False
+        breit, zweit = str(self.wert("plan")) in ("faecher", "zwei"), {}
+        # wedge: about 270 px around the spot nearest the hall; fan: the whole side (baby dragons rage when alone)
+        ver = sorted(q[2] for q in (pl["punkte"] if breit else pl["punkte"][:34]))
+        lo, hi = ver[0], ver[-1]
+
+        def ort(f: float) -> tuple[int, int]:
+            return nd_plan.stelle(pl["punkte"], lo + f * (hi - lo))
+
+        self._punkte = [ort(f) for f in (0.5, 0.2, 0.8, 0.0, 1.0, 0.35, 0.65)]
+        self._nach, self._gescrollt, self._geplant = 0, False, True
+        rt.log(f"Nachtdorf Phase {phase}: Plan – {nd_plan.NAMEN[pl['seite']]}, Meisterhütte "
+               f"{'bei ' + str(pl['huette']) if pl['huette'] else 'nicht erkannt'}, Abstand {pl['weg']}",
+               action="nachtdorf")
+        if breit:
+            offen = offene_karten(b) or (SLOTS[:6] if phase == 1 else [])
+            n = max(1, len(offen) - 1)
+            folge = [(x, 0.5 if len(offen) == 1 else i / n) for i, x in enumerate(offen)] + [("held", 0.5)]
+            pl2 = nd_plan.plan(b, huette, sperre=(pl["seite"],)) \
+                if str(self.wert("plan")) == "zwei" and phase == 1 and len(offen) >= 5 else None
+            if pl2:                                              # last two cards open the second side
+                v2 = sorted(q[2] for q in pl2["punkte"])
+                zweit = {x: nd_plan.stelle(pl2["punkte"], v2[0] + f * (v2[-1] - v2[0]))
+                         for x, f in zip(offen[-2:], (0.3, 0.7))}
+                eins = offen[:-2]
+                folge = [(x, i / (len(eins) - 1)) for i, x in enumerate(eins)] + [(x, 0.5) for x in zweit]
+                folge += [("held", 0.5)]
+                rt.log(f"Nachtdorf: zweite Seite – {nd_plan.NAMEN[pl2['seite']]}", action="nachtdorf")
+        elif phase == 1:
+            folge = [(SLOTS[k] if isinstance(k, int) else k, f) for k, f in self.KEIL]
+        else:                                                    # survivors and reinforcements, fresh hero behind
+            offen = offene_karten(b)
+            n = max(1, len(offen) - 1)
+            folge = [(x, 0.5 if len(offen) == 1 else 0.25 + 0.5 * i / n) for i, x in enumerate(offen)]
+            folge += [("pause", 1.5), ("held", 0.5)]
+        for k, f in folge:
+            if k == "pause":
+                time.sleep(f)
+                continue
+            tippe(*(HELD if k == "held" else (k, 670)), streu=2, warte=0)
+            time.sleep(0.35)
+            tippe(*(zweit.get(k) or ort(f)), streu=3, warte=0)
+            time.sleep(0.35)
+        return True
+
     def _absetzen(self, b, phase: int) -> None:
+        self._geplant = False
+        if str(self.wert("plan")) in ("gezielt", "faecher", "zwei") and self._gezielt(b, phase):
+            return
         if phase >= 2:
             rt.log(f"Nachtdorf Phase {phase}: setzt am Rand ab", action="nachtdorf")
             self._absetzen_p2()
@@ -543,12 +648,16 @@ class Nachtdorf(Modul):
     def _nachsetzen(self, b, phase: int) -> bool:
         """Cards that are still blue were not deployed. Deploy them at the other edge points, shifted each time."""
         offen = offene_karten(b)
-        if not offen:
+        held = held_offen(b)
+        if not offen and not held:
             return False
         self._nach += 1
         if self._nach > 12:
             return False
-        punkte = list(RAND_P2) if phase >= 2 else (self._punkte or [(100, 515)])
+        if self._nach == 3:                                      # plan refused twice: back to the fixed edge points
+            self._geplant = False
+        punkte = list(RAND_P2) if phase >= 2 and not getattr(self, "_geplant", False) else \
+            (self._punkte or [(100, 515)])
         if self._nach > len(punkte) and phase < 2:               # all points tried -> look for the edge again
             rot = self._grenze_zeigen(b)
             neu = [q[:2] for q in (_randpunkt(rot, w) for w in (45, 135, 225, 315)) if q]
@@ -563,8 +672,13 @@ class Nachtdorf(Modul):
             self._punkte = punkte = [(430, 95), (250, 105), (610, 105), (120, 120), (740, 120)]
         if phase < 2:                                            # extra points at the screen edges
             punkte = punkte + [(25, 330), (835, 330), (740, 110), (120, 110), (700, 610), (835, 520), (25, 480)]
-        rt.log(f"Nachtdorf Phase {phase}: {len(offen)} Karte(n) nicht abgesetzt – setzt nach (Versuch {self._nach})",
-               action="nachtdorf")
+        rt.log(f"Nachtdorf Phase {phase}: {len(offen)} Karte(n){' + Held' if held else ''} nicht abgesetzt – "
+               f"setzt nach (Versuch {self._nach})", action="nachtdorf")
+        if held:
+            tippe(*HELD, streu=2, warte=0)
+            time.sleep(0.4)
+            tippe(*punkte[self._nach % len(punkte)], streu=5, warte=0)
+            time.sleep(0.45)
         for i, x in enumerate(offen):
             tippe(x, 670, streu=2, warte=0)
             time.sleep(0.4)
@@ -624,7 +738,10 @@ class Nachtdorf(Modul):
         schnitt = sum(self.schaeden) // len(self.schaeden) if self.schaeden else None
         rt.kennzahl(nd_angriffe_heute=n, nd_schaden=f"{sch} %" if sch is not None else "?",
                     nd_schnitt=f"{schnitt} %" if schnitt is not None else "?")
-        rt.log(f"Nachtdorf-Angriff fertig: {sch} % Schaden (Schnitt {schnitt} %, heute {n})", action="nachtdorf")
+        lohn = [x[0].strip() for x in sorted(t, key=lambda z: z[1][1])      # gold and trophies of this attack
+                if 440 < x[1][0] < 620 and 415 < x[1][1] < 500 and re.search(r"\d", x[0])]
+        rt.log(f"Nachtdorf-Angriff fertig: {sch} % Schaden (Schnitt {schnitt} %, heute {n})"
+               + (f" – Lohn {' / '.join(lohn[:2])}" if lohn else ""), action="nachtdorf")
         if sch is None or sch < 20:                                # real 0 % or misread: keep the screenshot
             rt.beweisbild(b, "nd_schwach")
         h = ocr.finde(t, "nach hause", "nachhause", "hause", "zuruck")

@@ -17,7 +17,7 @@ Ein Bot für Clash of Clans auf dem MuMu Player. Er hält die Bauarbeiter besch�
 - **Labor.** Startet die erste bezahlbare Forschung, wenn das Labor frei ist.
 - **Farmen.** Wählt auf Wunsch zuerst eine gespeicherte Armee-Vorlage. Sucht Gegner, bis die Beute dein Ziel erreicht, setzt an den oberen Kanten der Karte ab, löst Heldenfähigkeiten und Zauber aus und beendet den Kampf, sobald keine Beute mehr kommt.
 - **Mauern.** Steckt überschüssiges Gold oder Elixier in Mauern, solange dein Mindestvorrat bleibt. Standardmäßig aus.
-- **Nachtdorf.** Greift für Pokale an, leert die Elixierkarre und kann Nachtdorf-Elixier in Mauern stecken. Standardmäßig aus.
+- **Nachtdorf.** Sucht die Meisterhütte und die rote Absetzgrenze, greift von der nächsten Seite an, leert die Elixierkarre und kann Nachtdorf-Elixier in Mauern stecken. Hört auf, wenn Gold- und Elixierlager voll sind. Standardmäßig aus.
 - **Steuerung im Dashboard.** Start und Stopp, Livebild, Log, Ablaufgrafik und jede Einstellung je Dorf. Änderungen gelten ohne Neustart.
 - **Gibt nichts aus.** Keine Edelsteine, kein Shop, keine magischen Gegenstände, kein Gold Pass. Das Rathaus wird nie verbessert, außer du schaltest „Rathaus erlauben“ ein, und auch dann erst, wenn sonst nichts mehr übrig ist.
 

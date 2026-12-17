@@ -7,7 +7,7 @@ color: '#f59e0b'
 description: Sammelt Ressourcen, hält die Bauarbeiter beschäftigt und greift zum Farmen an. Gibt nie Edelsteine aus.
 game_package: com.supercell.clashofclans
 bot:
-  version: 1.0.0
+  version: 1.1.0
   protocol_version: 1
   heartbeat_interval_s: 10
   compatible_schemas:
@@ -103,6 +103,8 @@ status_metrics:
   label: Nachtdorf-Pokale
 - key: nd_elixier
   label: Nachtdorf-Elixier
+- key: nd_gold
+  label: Nachtdorf-Gold
 - key: nd_mauern_heute
   label: Nachtdorf-Mauern heute
 watchdog:

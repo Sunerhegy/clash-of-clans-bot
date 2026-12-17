@@ -409,8 +409,16 @@ sections:
   - key: nachtdorf.plan
     type: dropdown
     label: Truppen absetzen
-    default: split
+    default: gezielt
+    help: 'Geplant: sucht die Meisterhütte und greift die nächstgelegene Seite an. Außen zuerst, dann Held und Mitte, die
+      Karten 3 und 4 (z. B. Mauerbrecher) dahinter.'
     options:
+    - value: gezielt
+      label: 'Geplant: Seite an der Meisterhütte'
+    - value: faecher
+      label: 'Geplant: breiter Fächer (z. B. Babydrachen)'
+    - value: zwei
+      label: 'Geplant: Fächer über zwei Seiten (z. B. Babydrachen)'
     - value: split
       label: Auf zwei Seiten verteilt
     - value: stapel
@@ -472,7 +480,7 @@ sections:
     help: 0 = unbegrenzt
   - key: nachtdorf.bis_voll
     type: toggle
-    label: Aufhören, wenn das Elixierlager voll ist
+    label: Aufhören, wenn Gold- und Elixierlager voll sind
     default: true
   - key: nachtdorf.bis_kronen
     type: toggle
